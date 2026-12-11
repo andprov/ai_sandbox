@@ -1,0 +1,107 @@
+x-workspace-mount: &workspace-mount
+  type: bind
+  source: &workspace-dir "${WORKSPACE_DIR:?Set WORKSPACE_DIR to the absolute path of an existing workspace directory in .env or the shell environment.}"
+  target: *workspace-dir
+  bind:
+    create_host_path: false
+
+services:
+  dind:
+    image: docker:27-dind
+    container_name: agent-dind
+    restart: always
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    command: ["dockerd", "--host=unix:///var/run/docker.sock", "--host=tcp://0.0.0.0:2375"]
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    pids_limit: 1024
+    mem_limit: 4g
+    cpus: 2
+    ports:
+      - "127.0.0.1:8080:80"           # Nginx
+      - "127.0.0.1:13000-13010:3000-3010" # frontend
+      - "127.0.0.1:15173-15174:5173-5174" # Vite
+      - "127.0.0.1:18000-18010:8000-8010" # API
+      - "127.0.0.1:15432:5432"        # Postgres
+      - "127.0.0.1:13306:3306"        # MySQL
+      - "127.0.0.1:16379:6379"        # Redis
+    volumes:
+      - *workspace-mount
+      - docker-data:/var/lib/docker
+
+  kimi:
+    build:
+      context: .
+      dockerfile: kimi/Dockerfile
+      network: host
+      args:
+        USER_UID: "1000"
+        USER_GID: "1000"
+    image: kimi-sandbox
+    container_name: kimi-sandbox
+    entrypoint: ["tail", "-f", "/dev/null"]
+    restart: always
+    depends_on:
+      dind:
+        condition: service_healthy
+    environment:
+      DOCKER_HOST: tcp://dind:2375
+      AGENT_WORKSPACE: *workspace-dir
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 4g
+    cpus: 2
+    volumes:
+      - *workspace-mount
+      - kimi-config:/home/kimi
+    working_dir: *workspace-dir
+
+  codex:
+    build:
+      context: .
+      dockerfile: codex/Dockerfile
+      network: host
+      args:
+        USER_UID: "1000"
+        USER_GID: "1000"
+    image: codex-sandbox
+    container_name: codex-sandbox
+    entrypoint: ["tail", "-f", "/dev/null"]
+    restart: always
+    depends_on:
+      dind:
+        condition: service_healthy
+    environment:
+      DOCKER_HOST: tcp://dind:2375
+      AGENT_WORKSPACE: *workspace-dir
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 4g
+    cpus: 2
+    volumes:
+      - *workspace-mount
+      - codex-config:/home/codex
+    working_dir: *workspace-dir
+
+volumes:
+  docker-data:
+  kimi-config:
+  codex-config:

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+workspace=$(CDPATH= cd -P -- "${AGENT_WORKSPACE:-/workspace}" && pwd -P)
+current=$(pwd -P)
+agent=${0##*/}
+
+case "$current" in
+    "$workspace"|"${workspace%/}/"*)
+        exec "/opt/agent/bin/$agent" "$@"
+        ;;
+    *)
+        printf '%s must be started from %s or one of its subdirectories. Current directory: %s\n' \
+            "$agent" "$workspace" "$current" >&2
+        exit 1
+        ;;
+esac
