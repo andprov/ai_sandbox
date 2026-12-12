@@ -31,7 +31,8 @@
 
 - `agent-dind` — Docker daemon;
 - `kimi-sandbox` — Kimi Code;
-- `codex-sandbox` — Codex CLI.
+- `codex-sandbox` — Codex CLI;
+- `opencode-sandbox` — OpenCode.
 
 Скопируйте `.env.example` в `.env` командой ниже и укажите в переменной `WORKSPACE_DIR` абсолютный путь к существующей рабочей директории. Compose монтирует её в контейнеры по тому же пути и выдаёт ошибку, если переменная отсутствует или пуста.
 
@@ -75,11 +76,19 @@ docker compose up -d --build dind codex
 docker exec -it codex-sandbox codex
 ```
 
+Только OpenCode
+
+```bash
+docker compose up -d --build dind opencode
+docker exec -it opencode-sandbox opencode
+```
+
 Запуск агента из текущего каталога хоста внутри `WORKSPACE_DIR`:
 
 ```bash
 docker exec -it -w "$PWD" kimi-sandbox kimi
 docker exec -it -w "$PWD" codex-sandbox codex
+docker exec -it -w "$PWD" opencode-sandbox opencode
 ```
 
 При запуске через `docker exec -w` агент проверяет текущий каталог внутри контейнера. Запуск разрешён из `WORKSPACE_DIR` и его подкаталогов. Проверка определяет, откуда можно запустить CLI. Доступ к файлам во время работы зависит от монтирований и настроек самого агента.
@@ -150,12 +159,16 @@ alias kimi='docker exec -it -w "$PWD" kimi-sandbox kimi'
 alias kimi_c='docker exec -it -w "$PWD" kimi-sandbox kimi -c'
 alias codex='docker exec -it -w "$PWD" codex-sandbox codex'
 alias codex_c='docker exec -it -w "$PWD" codex-sandbox codex resume --last'
+alias opencode='docker exec -it -w "$PWD" opencode-sandbox opencode'
+alias opencode_c='docker exec -it -w "$PWD" opencode-sandbox opencode --continue'
 ```
 
 - `kimi` — интерактивный режим;
 - `kimi_c` — продолжение последней сессии в текущем каталоге через `-c`;
 - `codex` — интерактивный режим;
-- `codex_c` — продолжение последней сессии в текущем каталоге через `resume --last`.
+- `codex_c` — продолжение последней сессии в текущем каталоге через `resume --last`;
+- `opencode` — интерактивный режим;
+- `opencode_c` — продолжение последней сессии через `--continue`.
 
 Применить изменения:
 
@@ -178,6 +191,13 @@ docker compose up -d kimi
 ```bash
 docker compose build --pull --no-cache codex
 docker compose up -d codex
+```
+
+Обновить только OpenCode
+
+```bash
+docker compose build --pull --no-cache opencode
+docker compose up -d opencode
 ```
 
 Обновить образ DinD, пересобрать образы агентов и перезапустить стек.

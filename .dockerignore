@@ -2,3 +2,4 @@
 !agent-workdir
 !codex/Dockerfile
 !kimi/Dockerfile
+!opencode/Dockerfile

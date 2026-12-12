@@ -32,6 +32,7 @@ The stack includes the following containers.
 - `agent-dind` — Docker daemon
 - `kimi-sandbox` — Kimi Code
 - `codex-sandbox` — Codex CLI
+- `opencode-sandbox` — OpenCode
 
 Copy `.env.example` to `.env` with the command below, then set `WORKSPACE_DIR` to the absolute path of an existing workspace directory. Compose mounts it at the same path inside the containers and reports an error if the variable is unset or empty.
 
@@ -75,11 +76,19 @@ docker compose up -d --build dind codex
 docker exec -it codex-sandbox codex
 ```
 
+To run only OpenCode, use these commands.
+
+```bash
+docker compose up -d --build dind opencode
+docker exec -it opencode-sandbox opencode
+```
+
 To start an agent in your current host directory, run the appropriate command from `WORKSPACE_DIR` or one of its subdirectories.
 
 ```bash
 docker exec -it -w "$PWD" kimi-sandbox kimi
 docker exec -it -w "$PWD" codex-sandbox codex
+docker exec -it -w "$PWD" opencode-sandbox opencode
 ```
 
 When you use `docker exec -w`, the agent launcher checks the current directory inside the container. It accepts `WORKSPACE_DIR` and its subdirectories. This check controls where the CLI starts. Mounts and the agent’s own settings govern access to files during a session.
@@ -150,12 +159,16 @@ alias kimi='docker exec -it -w "$PWD" kimi-sandbox kimi'
 alias kimi_c='docker exec -it -w "$PWD" kimi-sandbox kimi -c'
 alias codex='docker exec -it -w "$PWD" codex-sandbox codex'
 alias codex_c='docker exec -it -w "$PWD" codex-sandbox codex resume --last'
+alias opencode='docker exec -it -w "$PWD" opencode-sandbox opencode'
+alias opencode_c='docker exec -it -w "$PWD" opencode-sandbox opencode --continue'
 ```
 
 - `kimi` — starts an interactive Kimi session
 - `kimi_c` — resumes the most recent Kimi session in the current directory with `-c`
 - `codex` — starts an interactive Codex session
 - `codex_c` — resumes the most recent Codex session in the current directory with `resume --last`
+- `opencode` — starts an interactive OpenCode session
+- `opencode_c` — resumes the most recent OpenCode session with `--continue`
 
 Apply the changes to your current shell.
 
@@ -178,6 +191,13 @@ To update only Codex, run these commands.
 ```bash
 docker compose build --pull --no-cache codex
 docker compose up -d codex
+```
+
+To update only OpenCode, run these commands.
+
+```bash
+docker compose build --pull --no-cache opencode
+docker compose up -d opencode
 ```
 
 To update the DinD image, rebuild the agent images, and restart the stack, run these commands.
