@@ -111,17 +111,20 @@ services:
         USER_GID: "1000"
     image: opencode-sandbox
     container_name: opencode-sandbox
-    entrypoint: ["tail", "-f", "/dev/null"]
+    command: ["serve", "--hostname", "0.0.0.0", "--port", "4096"]
     restart: always
+    init: true
     depends_on:
       dind:
         condition: service_healthy
     environment:
       DOCKER_HOST: tcp://dind:2375
       AGENT_WORKSPACE: *workspace-dir
+      OPENCODE_PASSWORD: "PASSWORD"
+    ports:
+      - "127.0.0.1:4096:4096"
     read_only: true
     tmpfs:
-      # OpenTUI loads a native library that Bun extracts into /tmp.
       - /tmp:rw,exec,nosuid,size=256m
     security_opt:
       - no-new-privileges:true

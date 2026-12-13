@@ -2,7 +2,7 @@
 
 # Development Agent Sandbox
 
-A local environment for running AI agents through the command line. Agents can work with code and verify their changes in the specified project directory, using a shared Docker-in-Docker container to build images, start applications and databases, and run tests. Published ports let you open the running application in a browser on the host. Agent containers use the Docker API inside DinD without mounting the host Docker socket.
+A local environment for running AI agents through the command line. OpenCode is also available through a [web interface](#open-opencode-in-a-browser). Agents can work with code and verify their changes in the specified project directory, using a shared Docker-in-Docker container to build images, start applications and databases, and run tests. Published ports let you open the running application in a browser on the host. Agent containers use the Docker API inside DinD without mounting the host Docker socket.
 
 ## Why use this setup
 
@@ -92,6 +92,10 @@ docker exec -it -w "$PWD" opencode-sandbox opencode
 ```
 
 When you use `docker exec -w`, the agent launcher checks the current directory inside the container. It accepts `WORKSPACE_DIR` and its subdirectories. This check controls where the CLI starts. Mounts and the agent’s own settings govern access to files during a session.
+
+### Open OpenCode in a browser
+
+On the Docker host, open [http://127.0.0.1:4096](http://127.0.0.1:4096) and sign in with the password set in `services.opencode.environment.OPENCODE_PASSWORD` in `compose.yaml`. Replace the placeholder `PASSWORD` with your own password before starting the service. The port is published on the host’s loopback address (`127.0.0.1`).
 
 ### Run commands in Codex
 
